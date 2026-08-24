@@ -1,5 +1,7 @@
 from decimal import Decimal
 
+from django.db.models import QuerySet
+
 from config import logger
 
 from .models import Room
@@ -19,7 +21,7 @@ def create_room(description: str, price: Decimal) -> Room:
     return room
 
 
-def list_rooms(sort: str, order: str):
+def list_rooms(sort: str, order: str) -> QuerySet[Room]:
     allowed_sorts = {
         "price": "price",
         "created_at": "created_at",

@@ -1,5 +1,7 @@
 from datetime import date
 
+from django.db.models import QuerySet
+
 from config import logger
 
 from .models import Booking
@@ -26,7 +28,7 @@ def create_booking(
     return booking
 
 
-def list_bookings(room_id: int):
+def list_bookings(room_id: int) -> QuerySet[Booking]:
     logger.debug(
         "Listing bookings",
         room_id=room_id,
