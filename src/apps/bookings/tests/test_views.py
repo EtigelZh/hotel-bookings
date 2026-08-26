@@ -228,7 +228,7 @@ def test_list_bookings_without_room_id(
     response = client.get("/bookings/list")
 
     assert response.status_code == status.HTTP_400_BAD_REQUEST
-    assert response.data == {"error": "room_id is required"}
+    assert "room_id" in response.data
 
 
 @pytest.mark.django_db
@@ -240,7 +240,7 @@ def test_list_bookings_with_invalid_room_id(
     )
 
     assert response.status_code == status.HTTP_400_BAD_REQUEST
-    assert response.data == {"error": "room_id must be an integer"}
+    assert "room_id" in response.data
 
 
 @pytest.mark.django_db
@@ -276,7 +276,7 @@ def test_delete_booking_without_id(
     response = client.delete("/bookings/delete")
 
     assert response.status_code == status.HTTP_400_BAD_REQUEST
-    assert response.data == {"error": "booking_id is required"}
+    assert "booking_id" in response.data
 
 
 @pytest.mark.django_db
@@ -288,4 +288,4 @@ def test_delete_booking_with_invalid_id(
     )
 
     assert response.status_code == status.HTTP_400_BAD_REQUEST
-    assert response.data == {"error": "booking_id must be an integer"}
+    assert "booking_id" in response.data

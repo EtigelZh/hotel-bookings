@@ -3,13 +3,17 @@ from rest_framework.decorators import api_view
 from rest_framework.response import Response
 
 from . import services
-from .serializers import BookingCreateSerializer, BookingListSerializer
+from .serializers import (
+    BookingCreateSerializer,
+    BookingDeleteQuerySerializer,
+    BookingListQuerySerializer,
+    BookingListSerializer,
+)
 
 
 @api_view(["POST"])
 def create_booking(request):
     serializer = BookingCreateSerializer(data=request.data)
-
     serializer.is_valid(raise_exception=True)
 
     booking = services.create_booking(
@@ -26,52 +30,34 @@ def create_booking(request):
 
 @api_view(["GET"])
 def list_bookings(request):
-    room_id = request.query_params.get("room_id")
+    serializer = BookingListQuerySerializer(
+        data=request.query_params,
+    )
+    serializer.is_valid(raise_exception=True)
 
-    if not room_id:
-        return Response(
-            {"error": "room_id is required"},
-            status=status.HTTP_400_BAD_REQUEST,
-        )
-
-    try:
-        room_id = int(room_id)
-    except ValueError:
-        return Response(
-            {"error": "room_id must be an integer"},
-            status=status.HTTP_400_BAD_REQUEST,
-        )
-
-    bookings = services.list_bookings(room_id)
-
-    serializer = BookingListSerializer(
-        bookings,
-        many=True,
+    bookings = services.list_bookings(
+        room_id=serializer.validated_data["room_id"],
     )
 
-    return Response(serializer.data)
+    return Response(
+        BookingListSerializer(
+            bookings,
+            many=True,
+        ).data,
+    )
 
 
 @api_view(["DELETE"])
 def delete_booking(request):
-    booking_id = request.query_params.get("booking_id")
-
-    if not booking_id:
-        return Response(
-            {"error": "booking_id is required"},
-            status=status.HTTP_400_BAD_REQUEST,
-        )
+    serializer = BookingDeleteQuerySerializer(
+        data=request.query_params,
+    )
+    serializer.is_valid(raise_exception=True)
 
     try:
-        booking_id = int(booking_id)
-    except ValueError:
-        return Response(
-            {"error": "booking_id must be an integer"},
-            status=status.HTTP_400_BAD_REQUEST,
+        services.delete_booking(
+            booking_id=serializer.validated_data["booking_id"],
         )
-
-    try:
-        services.delete_booking(booking_id)
     except ValueError as error:
         return Response(
             {"error": str(error)},

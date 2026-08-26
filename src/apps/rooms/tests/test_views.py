@@ -186,7 +186,7 @@ def test_list_rooms_with_invalid_sort(client: APIClient) -> None:
     )
 
     assert response.status_code == status.HTTP_400_BAD_REQUEST
-    assert "error" in response.data
+    assert "sort" in response.data
 
 
 @pytest.mark.django_db
@@ -196,7 +196,7 @@ def test_list_rooms_with_invalid_order(client: APIClient) -> None:
     )
 
     assert response.status_code == status.HTTP_400_BAD_REQUEST
-    assert "error" in response.data
+    assert "order" in response.data
 
 
 @pytest.mark.django_db
@@ -225,7 +225,7 @@ def test_delete_room_without_id(client: APIClient) -> None:
     response = client.delete("/rooms/delete")
 
     assert response.status_code == status.HTTP_400_BAD_REQUEST
-    assert response.data == {"error": "room_id is required"}
+    assert "room_id" in response.data
 
 
 @pytest.mark.django_db
@@ -235,4 +235,4 @@ def test_delete_room_with_invalid_id(client: APIClient) -> None:
     )
 
     assert response.status_code == status.HTTP_400_BAD_REQUEST
-    assert response.data == {"error": "room_id must be an integer"}
+    assert "room_id" in response.data
