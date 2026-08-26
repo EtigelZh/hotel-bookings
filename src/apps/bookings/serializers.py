@@ -25,6 +25,14 @@ class BookingCreateSerializer(serializers.ModelSerializer):
         return attrs
 
 
+class BookingListQuerySerializer(serializers.Serializer):
+    room_id = serializers.IntegerField()
+
+
+class BookingDeleteQuerySerializer(serializers.Serializer):
+    booking_id = serializers.IntegerField()
+
+
 class BookingListSerializer(serializers.ModelSerializer):
     booking_id = serializers.IntegerField(source="id", read_only=True)
 

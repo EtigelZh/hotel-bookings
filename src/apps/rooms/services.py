@@ -27,22 +27,6 @@ def list_rooms(sort: str, order: str) -> QuerySet[Room]:
         "created_at": "created_at",
     }
 
-    if sort not in allowed_sorts:
-        logger.warning(
-            "Invalid rooms sort",
-            sort=sort,
-            order=order,
-        )
-        raise ValueError("sort must be 'price' or 'created_at'")
-
-    if order not in {"asc", "desc"}:
-        logger.warning(
-            "Invalid rooms order",
-            sort=sort,
-            order=order,
-        )
-        raise ValueError("order must be 'asc' or 'desc'")
-
     field = allowed_sorts[sort]
 
     if order == "desc":

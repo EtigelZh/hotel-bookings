@@ -29,32 +29,56 @@ def test_list_rooms_service() -> None:
         price=Decimal("10000.00"),
     )
 
-    rooms = services.list_rooms(
-        sort="price",
-        order="asc",
+    rooms = list(
+        services.list_rooms(
+            sort="price",
+            order="asc",
+        )
     )
-
-    rooms = list(rooms)
 
     assert rooms == [cheap, expensive]
 
 
 @pytest.mark.django_db
-def test_list_rooms_invalid_sort() -> None:
-    with pytest.raises(ValueError, match="sort must be"):
+def test_list_rooms_service_descending() -> None:
+    cheap = Room.objects.create(
+        description="Дешёвый",
+        price=Decimal("2000.00"),
+    )
+    expensive = Room.objects.create(
+        description="Дорогой",
+        price=Decimal("10000.00"),
+    )
+
+    rooms = list(
         services.list_rooms(
-            sort="unknown",
-            order="asc",
+            sort="price",
+            order="desc",
         )
+    )
+
+    assert rooms == [expensive, cheap]
 
 
 @pytest.mark.django_db
-def test_list_rooms_invalid_order() -> None:
-    with pytest.raises(ValueError, match="order must be"):
+def test_list_rooms_service_by_created_at() -> None:
+    first = Room.objects.create(
+        description="Первый",
+        price=Decimal("5000.00"),
+    )
+    second = Room.objects.create(
+        description="Второй",
+        price=Decimal("7000.00"),
+    )
+
+    rooms = list(
         services.list_rooms(
-            sort="price",
-            order="unknown",
+            sort="created_at",
+            order="asc",
         )
+    )
+
+    assert rooms == [first, second]
 
 
 @pytest.mark.django_db
